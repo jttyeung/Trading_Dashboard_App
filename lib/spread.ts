@@ -149,7 +149,8 @@ export type SpreadDirection = "Bull-C" | "Bear-C" | "Bull-P" | "Bear-P";
 // partner leg's strike. Legs pair within one account + underlying + expiration
 // + kind, each short with the nearest-strike long. A call spread is bull when
 // the long strike is the lower one (a debit), bear when it's the higher (a
-// credit); a put spread is the mirror image. An unpaired leg is left out so the
+// credit). A put spread is bull when the long strike is the lower one (a
+// credit: short the higher put), bear when it's the higher (a debit). An unpaired leg is left out so the
 // caller falls back to a generic label.
 export function spreadDirections(legs: (OptionPosition & { sourceLabel?: string })[]): Map<string, SpreadDirection> {
   const groups = new Map<string, (OptionPosition & { sourceLabel?: string })[]>();
@@ -174,7 +175,7 @@ export function spreadDirections(legs: (OptionPosition & { sourceLabel?: string 
       used.add(best.id);
       const longBelow = best.strike < s.strike;
       const dir: SpreadDirection =
-        s.optionType === "call" ? (longBelow ? "Bull-C" : "Bear-C") : longBelow ? "Bear-P" : "Bull-P";
+        s.optionType === "call" ? (longBelow ? "Bull-C" : "Bear-C") : longBelow ? "Bull-P" : "Bear-P";
       out.set(s.id, dir);
       out.set(best.id, dir);
     }
