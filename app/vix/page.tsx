@@ -14,7 +14,7 @@ import { getFomc } from "@/lib/fomc-data";
 import { FomcCard } from "@/components/FomcCard";
 import { assessVix, REGIME_COLORS, type Regime } from "@/lib/vix";
 import { assessVxn, compareVixVxn, VXN_REGIME_COLORS, type VxnRegime } from "@/lib/vxn";
-import { freeCashValue } from "@/lib/calc";
+import { netCashValue } from "@/lib/calc";
 
 export const dynamic = "force-dynamic";
 
@@ -72,7 +72,7 @@ export default async function VixPage() {
           <VixBody
             feed={feed}
             vix={vix}
-            uncommitted={freeCashValue(data.summary, data.equities, data.options)}
+            uncommitted={netCashValue(data.summary, data.equities, data.options)}
             totalValue={data.summary.totalValue}
             optionsBuyingPower={data.summary.optionsBuyingPower ?? 0}
             mes={mes}
@@ -96,7 +96,7 @@ function VixBody({
 }: {
   vix: NonNullable<ReturnType<typeof getVixSnapshot>>;
   fomc: ReturnType<typeof getFomc>;
-  uncommitted: number; // free cash (calc.freeCashValue)
+  uncommitted: number; // cash after commitments, signed (calc.netCashValue)
   totalValue: number;
   optionsBuyingPower: number;
   mes?: Awaited<ReturnType<typeof getMesQuote>>;
