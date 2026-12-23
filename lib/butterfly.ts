@@ -103,3 +103,8 @@ export const butterflyRiskCapital = (options: OptionPosition[]) =>
 
 export const butterflyCashRequirement = (options: OptionPosition[]) =>
   buildButterflies(options).flies.reduce((s, f) => s + f.cashRequirement, 0);
+
+/** Strikes of a closed spread row: "290/315/340" for a fly, "short/long" for a vertical. */
+export function closedSpreadStrikes(r: { structure?: "butterfly"; strikes?: number[]; shortStrike: number; longStrike: number }): string {
+  return r.structure === "butterfly" && r.strikes?.length === 3 ? r.strikes.join("/") : `${r.shortStrike}/${r.longStrike}`;
+}

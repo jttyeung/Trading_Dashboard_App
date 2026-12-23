@@ -23,6 +23,7 @@ import { ManualStockEntry } from "@/components/ManualStockEntry";
 import { readUnresolvedStocks, readManualStockSales, readManualCostBases } from "@/lib/bridge-files";
 import { EnteredCostBases } from "@/components/EnteredCostBases";
 import type { OptionKind } from "@/lib/types";
+import { closedSpreadStrikes } from "@/lib/butterfly";
 
 export const dynamic = "force-dynamic";
 
@@ -76,7 +77,7 @@ export default async function PnlPage() {
   const realized: BucketInput[] = [
     { key: "csp", label: "CSPs", items: cspF.closed.filter((r) => showAll || r.accountId === id).map((r) => ({ pnl: r.realizedPnl, date: r.closedAt, sym: r.symbol, strikeLabel: `$${r.strike}`, openedAt: r.openedAt, daysHeld: r.daysHeld })) },
     { key: "covered", label: "Covered calls", items: coveredF.closed.filter((r) => showAll || r.accountId === id).map((r) => ({ pnl: r.realizedPnl, date: r.closedAt, sym: r.symbol, strikeLabel: `$${r.strike}`, openedAt: r.openedAt, daysHeld: r.daysHeld })) },
-    { key: "spread", label: "Spreads", items: spreadF.closed.map((r) => ({ pnl: r.realizedPnl, date: r.closedAt, sym: r.symbol, strikeLabel: `$${r.shortStrike}/${r.longStrike}`, openedAt: r.openedAt, daysHeld: r.daysHeld })) },
+    { key: "spread", label: "Spreads", items: spreadF.closed.map((r) => ({ pnl: r.realizedPnl, date: r.closedAt, sym: r.symbol, strikeLabel: `$${closedSpreadStrikes(r)}`, openedAt: r.openedAt, daysHeld: r.daysHeld })) },
     { key: "leap", label: "LEAPs", items: leapF.closed.filter((r) => showAll || r.accountId === id).map((r) => ({ pnl: r.realizedPnl, date: r.closedAt, sym: r.symbol, strikeLabel: `$${r.strike}`, openedAt: r.openedAt, daysHeld: r.daysHeld })) },
     { key: "stock", label: "Stocks", items: stockF.closed.filter((r) => showAll || !r.accountId || r.accountId === id).map((r) => ({ pnl: r.realizedPnl, date: r.closedAt, sym: r.symbol, strikeLabel: `${px(r.avgOpen)} → ${px(r.avgClose)}${r.manualBasis && !r.manualEntry ? " · cost entered by hand" : ""}${r.schwabLots ? " · Schwab's lots" : ""}`, openedAt: r.openedAt, daysHeld: r.daysHeld })) },
   ];

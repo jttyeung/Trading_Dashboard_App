@@ -432,6 +432,11 @@ export interface ClosedSpread {
   daysHeld: number;
   returnOnRisk: number; // realizedPnl ÷ maxRisk, decimal
   annualized: number; // decimal
+  // "butterfly" for a fly closed as one trade, with its lower/body/upper
+  // strikes; absent on a vertical. shortStrike/longStrike still hold a pair
+  // from the fly (body and a wing) for readers that ignore structure.
+  structure?: "butterfly";
+  strikes?: number[];
 }
 
 export interface ClosedSpreadFile {
@@ -1028,6 +1033,11 @@ export interface MySpread {
   win: boolean;
   dit: number;
   dteAtOpen: number;
+  // "butterfly" for a fly closed as one trade, with its lower/body/upper
+  // strikes; absent on a vertical. shortStrike/longStrike still hold a pair
+  // from the fly (body and a wing) for readers that ignore structure.
+  structure?: "butterfly";
+  strikes?: number[];
 }
 
 export interface MyTradesFile {

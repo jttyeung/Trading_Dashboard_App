@@ -38,8 +38,9 @@ function myTradeRows(file: MyTradesFile): PerformanceRow[] {
   });
   return [
     ...file.trades.map((t) => row(t, t.putCall === "CALL" ? "Covered calls" : "Cash-secured puts", t.annualizedRorAtOpen)),
-    // Every vertical (bull put, bear call, debit) is one trade, one group.
-    ...(file.spreads ?? []).map((t) => row(t, "Spreads", null)),
+    // Every vertical (bull put, bear call, debit) is one trade, one group;
+    // a butterfly is its own strategy, not a spread.
+    ...(file.spreads ?? []).map((t) => row(t, t.structure === "butterfly" ? "Butterflies" : "Spreads", null)),
     ...(file.leaps?.trades ?? []).map((t) => row(t, "LEAPs", null)),
   ];
 }

@@ -14,6 +14,7 @@ import { fmtMoney, fmtPct } from "@/lib/calc";
 import { inRange, rangeSubLabel, type Range } from "@/lib/date-range";
 import { weekStart } from "@/components/TimeFilter";
 import type { ClosedCoveredCall, ClosedSpread } from "@/lib/types";
+import { closedSpreadStrikes } from "@/lib/butterfly";
 
 type Item = ClosedCoveredCall | ClosedSpread;
 
@@ -211,8 +212,8 @@ export function ClosedStrategy({
               const label =
                 kind === "covered"
                   ? `${it.symbol} $${(it as ClosedCoveredCall).strike}c`
-                  : `${it.symbol} $${(it as ClosedSpread).shortStrike}/${(it as ClosedSpread).longStrike}${(it as ClosedSpread).optionType === "put" ? "p" : "c"}`;
-              const sub = kind === "covered" ? "Covered call" : `${(it as ClosedSpread).optionType === "put" ? "Put" : "Call"} spread`;
+                  : `${it.symbol} $${closedSpreadStrikes(it as ClosedSpread)}${(it as ClosedSpread).optionType === "put" ? "p" : "c"}`;
+              const sub = kind === "covered" ? "Covered call" : `${(it as ClosedSpread).optionType === "put" ? "Put" : "Call"} ${(it as ClosedSpread).structure === "butterfly" ? "butterfly" : "spread"}`;
               return (
                 <div key={uid}>
                   <button
@@ -314,7 +315,7 @@ function SpreadRows({ s }: { s: ClosedSpread }) {
   return (
     <dl className="space-y-1.5 bg-surface-2/40 px-3 pb-3 pt-1 text-[11px]">
       <Row k="Opened → closed" v={`${s.openedAt} → ${s.closedAt} (${s.daysHeld}d held)`} />
-      <Row k="Structure" v={`$${s.shortStrike} / $${s.longStrike} ${s.optionType} · ${s.width}-wide · ${s.isCredit ? "credit" : "debit"}`} />
+      <Row k="Structure" v={`$${closedSpreadStrikes(s).split("/").join(" / $")} ${s.optionType}${s.structure === "butterfly" ? " butterfly" : ""} · ${s.width}-wide · ${s.isCredit ? "credit" : "debit"}`} />
       <Row k="Contracts" v={`${s.contracts} (×100)`} />
       <Row
         k={s.isCredit ? "Net credit" : "Net debit"}
