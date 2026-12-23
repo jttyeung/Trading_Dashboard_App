@@ -34,6 +34,8 @@ const KIND_KEY: Record<OptionKind, string> = {
   "covered-call": "covered",
   "put-spread": "spread",
   "call-spread": "spread",
+  "call-butterfly": "spread",
+  "put-butterfly": "spread",
   other: "other",
 };
 

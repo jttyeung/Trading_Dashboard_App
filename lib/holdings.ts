@@ -8,6 +8,7 @@ import {
   isCashEquivalent,
   isCashSettledIndex,
   optionMarketValue,
+  isSpreadKind,
   spreadRiskCapital,
 } from "./calc";
 
@@ -57,13 +58,13 @@ export function computeHoldings(data: AccountData): HoldingRow[] {
     else if (o.kind === "csp" && !isCashSettledIndex(o.symbol)) addCap(o.symbol, "csp", cspCollateral(o));
   }
   for (const sym of new Set(
-    options.filter((o) => o.kind === "put-spread" || o.kind === "call-spread").map((o) => o.symbol),
+    options.filter((o) => isSpreadKind(o.kind)).map((o) => o.symbol),
   )) {
     addCap(
       sym,
       "spread",
       spreadRiskCapital(
-        options.filter((o) => o.symbol === sym && (o.kind === "put-spread" || o.kind === "call-spread")),
+        options.filter((o) => o.symbol === sym && isSpreadKind(o.kind)),
       ),
     );
   }

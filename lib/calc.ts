@@ -1,5 +1,6 @@
 // Derived metrics, formatting, and the rule-based insight engine.
 // All "what should I do" logic lives here so it can be tested and grown.
+import { butterflyCashRequirement, butterflyRiskCapital, isButterflyKind } from "@/lib/butterfly";
 import { etDateString } from "@/lib/market-hours";
 import type { CryptoHolding, Equity, OptionPosition, PortfolioSummary } from "./types";
 
@@ -241,14 +242,18 @@ export function cspCollateralTotal(options: OptionPosition[]): number {
     .reduce((s, o) => s + cspCollateral(o), 0);
 }
 
+/** A leg of any defined-risk spread: a vertical or a butterfly. */
+export const isSpreadKind = (k: OptionPosition["kind"]) => k === "put-spread" || k === "call-spread" || isButterflyKind(k);
+
 /**
- * Defined-risk capital of open vertical spreads. Pairs each short leg with a
+ * Defined-risk capital of open vertical spreads and butterflies. Pairs each short leg with a
  * long leg of the same underlying + option type + expiration (different strike),
  * mirroring the Sheets classify_positions valuation: a credit spread risks
  * (width − net credit); a debit spread risks the net debit paid.
  */
 export function spreadRiskCapital(options: OptionPosition[]): number {
   const legs = options.filter((o) => o.kind === "put-spread" || o.kind === "call-spread");
+  let total = butterflyRiskCapital(options); // a fly risks what its whole payoff can lose, not two verticals' worth
   const groups = new Map<string, OptionPosition[]>();
   for (const o of legs) {
     const k = `${o.symbol}|${o.optionType}|${o.expiration}`;
@@ -256,7 +261,6 @@ export function spreadRiskCapital(options: OptionPosition[]): number {
     if (g) g.push(o);
     else groups.set(k, [o]);
   }
-  let total = 0;
   for (const group of groups.values()) {
     const shorts = group.filter((o) => o.side === "short");
     const longs = group.filter((o) => o.side === "long");
@@ -281,6 +285,7 @@ export function spreadRiskCapital(options: OptionPosition[]): number {
  *  position is carried at its mark like any other long. */
 export function spreadCashRequirement(options: OptionPosition[]): number {
   const legs = options.filter((o) => o.kind === "put-spread" || o.kind === "call-spread");
+  let total = butterflyCashRequirement(options);
   const groups = new Map<string, OptionPosition[]>();
   for (const o of legs) {
     const k = `${o.symbol}|${o.optionType}|${o.expiration}`;
@@ -288,7 +293,6 @@ export function spreadCashRequirement(options: OptionPosition[]): number {
     if (g) g.push(o);
     else groups.set(k, [o]);
   }
-  let total = 0;
   for (const group of groups.values()) {
     const shorts = group.filter((o) => o.side === "short");
     const longs = group.filter((o) => o.side === "long");

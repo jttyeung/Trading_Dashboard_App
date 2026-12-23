@@ -35,6 +35,8 @@ const STRATEGY_CODE: Record<OptionKind, string> = {
   "leap-put-hedge": "HDG",
   "put-spread": "P-SPR",
   "call-spread": "C-SPR",
+  "call-butterfly": "Bfly-C",
+  "put-butterfly": "Bfly-P",
   other: "OTH",
 };
 
@@ -54,6 +56,8 @@ const STRATEGY_STYLE: Record<OptionKind, string> = {
   "leap-put-hedge": "border-fuchsia/30 bg-fuchsia/10 text-fuchsia",
   "put-spread": "border-teal/30 bg-teal/10 text-teal",
   "call-spread": "border-indigo/30 bg-indigo/10 text-indigo",
+  "call-butterfly": "border-indigo/30 bg-indigo/10 text-indigo",
+  "put-butterfly": "border-teal/30 bg-teal/10 text-teal",
   other: "border-border bg-surface-2 text-muted",
 };
 

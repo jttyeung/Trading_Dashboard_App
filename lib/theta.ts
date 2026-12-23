@@ -3,6 +3,7 @@
 // vehicles (LEAPs, net-debit spreads).
 import type { OptionPosition } from "@/lib/types";
 import { buildSpreads } from "@/lib/spread";
+import { buildButterflies, isButterflyKind } from "@/lib/butterfly";
 
 /** Daily theta $ the holder earns (short premium → +) or pays (long → −).
  *  We take the magnitude of the per-share theta and apply the position side, so this
@@ -29,10 +30,15 @@ export function dailyThetaBreakdown(options: OptionPosition[], asOf: string): Th
   let credit = 0;
   let debit = 0;
   const spreadLegs: OptionPosition[] = [];
+  const flyLegs: OptionPosition[] = [];
 
   for (const o of options.filter((o) => o.expiration >= asOf)) {
     if (o.kind === "put-spread" || o.kind === "call-spread") {
       spreadLegs.push(o);
+      continue;
+    }
+    if (isButterflyKind(o.kind)) {
+      flyLegs.push(o);
       continue;
     }
     const t = positionDailyTheta(o);
@@ -48,7 +54,15 @@ export function dailyThetaBreakdown(options: OptionPosition[], asOf: string): Th
     if (sp.netCredit >= 0) credit += t; // net-credit spread
     else debit += t; // net-debit spread
   }
-  for (const o of orphans) {
+  // A fly is judged whole too: a long (debit) fly's short body earns theta near
+  // the body strike, but the trade itself was paid for.
+  const { flies, orphans: flyOrphans } = buildButterflies(flyLegs);
+  for (const f of flies) {
+    const t = positionDailyTheta(f.lower) + positionDailyTheta(f.body) + positionDailyTheta(f.upper);
+    if (f.netDebit <= 0) credit += t;
+    else debit += t;
+  }
+  for (const o of [...orphans, ...flyOrphans]) {
     const t = positionDailyTheta(o);
     if (t >= 0) credit += t;
     else debit += t;

@@ -81,6 +81,8 @@ export type OptionKind =
   | "covered-call"
   | "put-spread"
   | "call-spread"
+  | "call-butterfly"
+  | "put-butterfly"
   | "other";
 
 export interface OptionPosition {

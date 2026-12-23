@@ -16,7 +16,7 @@ import { SimulateControls } from "@/components/SimulateControls";
 import { useIvSkew } from "@/lib/simConfig";
 import { SimValue } from "@/components/SimValue";
 import { simulatePosition, hasSimulatableMove } from "@/lib/simulate";
-import { cspCollateralTotal, fmtMoney, optionBasis, optionMarketValue, optionPnl, spreadRiskCapital } from "@/lib/calc";
+import { cspCollateralTotal, fmtMoney, isSpreadKind, optionBasis, optionMarketValue, optionPnl, spreadRiskCapital } from "@/lib/calc";
 import type { OptionPosition } from "@/lib/types";
 
 // Capital-donut slice colors (match the CSP/LEAP side accents). Kept local so the
@@ -107,7 +107,7 @@ export function OptionsSummarySim({
   const csps = options.filter((o) => o.kind === "csp");
   const leaps = options.filter((o) => o.kind === "leap-call" || o.kind === "leap-put-hedge");
   const covered = options.filter((o) => o.kind === "covered-call");
-  const spreads = options.filter((o) => o.kind === "put-spread" || o.kind === "call-spread");
+  const spreads = options.filter((o) => isSpreadKind(o.kind));
 
   // Capital-allocation donut. Use the props when passed, but when an out-of-sync page
   // omits them, derive both from `options` so the summary is self-sufficient and can't
@@ -133,7 +133,7 @@ export function OptionsSummarySim({
     sum(arr.filter((o) => o.kind === "leap-call" || o.kind === "leap-put-hedge"), optionMarketValue) +
     sum(arr.filter((o) => o.kind === "covered-call"), optionPnl) +
     spreadRiskCapital(arr) +
-    sum(arr.filter((o) => o.kind === "put-spread" || o.kind === "call-spread"), optionPnl);
+    sum(arr.filter((o) => isSpreadKind(o.kind)), optionPnl);
   const realValue = structuredValue(options);
   const simValue = structuredValue(allSim);
   const realPnl = sum(options, optionPnl);

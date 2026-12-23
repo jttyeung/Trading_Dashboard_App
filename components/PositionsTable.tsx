@@ -44,6 +44,8 @@ const CODE: Record<Kind, string> = {
   "leap-put-hedge": "HEDGE",
   "put-spread": "P-SPR",
   "call-spread": "C-SPR",
+  "call-butterfly": "Bfly-C",
+  "put-butterfly": "Bfly-P",
   other: "OTHER",
   stock: "STOCK",
 };
@@ -57,11 +59,13 @@ const CHIP: Record<Kind, string> = {
   "leap-put-hedge": "bg-rose-500/15 text-rose-300 ring-rose-500/30",
   "put-spread": "bg-amber-500/15 text-amber-300 ring-amber-500/30",
   "call-spread": "bg-orange-500/15 text-orange-300 ring-orange-500/30",
+  "call-butterfly": "bg-orange-500/15 text-orange-300 ring-orange-500/30",
+  "put-butterfly": "bg-amber-500/15 text-amber-300 ring-amber-500/30",
   other: "bg-slate-500/15 text-slate-300 ring-slate-500/30",
   stock: "bg-cyan-500/15 text-cyan-300 ring-cyan-500/30",
 };
 
-const KIND_ORDER: Kind[] = ["stock", "csp", "covered-call", "leap-call", "leap-put-hedge", "put-spread", "call-spread", "other"];
+const KIND_ORDER: Kind[] = ["stock", "csp", "covered-call", "leap-call", "leap-put-hedge", "put-spread", "call-spread", "put-butterfly", "call-butterfly", "other"];
 
 type GroupBy = "ticker" | "type" | "dte" | "account" | "none";
 type SortKey =
