@@ -5,6 +5,12 @@ import { fetchMarketStatus } from "@/lib/chart-api";
 import { isExampleClient } from "@/lib/demo";
 import { isRegularSession } from "@/lib/market-hours";
 
+interface MarketState {
+  open: boolean;
+  isTradingDay: boolean | null;
+  closesAt: Date | null;
+}
+
 // useMarketStatus polls OptionsEvaluator's own real, holiday-aware
 // market-status check (internal/chartapi's /market-status, backed by
 // marketclock.IsTradingDay against Schwab's own exchange calendar) so
@@ -25,10 +31,14 @@ import { isRegularSession } from "@/lib/market-hours";
 // request itself still went out every 5 minutes -- and on a public
 // deployment it resolves against the VISITOR's own localhost:8092,
 // never ours, so it was both guaranteed to fail and not ours to make.
-export function useMarketStatus(pollMs = 5 * 60 * 1000): { open: boolean; isTradingDay: boolean | null } {
-  const [state, setState] = useState<{ open: boolean; isTradingDay: boolean | null }>(() => ({
+//
+// closesAt is today's close as the daemon reports it (13:00 ET on a half
+// day), null until known.
+export function useMarketStatus(pollMs = 5 * 60 * 1000): MarketState {
+  const [state, setState] = useState<MarketState>(() => ({
     open: isRegularSession(),
     isTradingDay: null,
+    closesAt: null,
   }));
 
   useEffect(() => {
@@ -38,11 +48,15 @@ export function useMarketStatus(pollMs = 5 * 60 * 1000): { open: boolean; isTrad
       fetchMarketStatus()
         .then((status) => {
           if (cancelled) return;
-          setState({ open: status.isOpen, isTradingDay: status.isTradingDay });
+          setState({
+            open: status.isOpen,
+            isTradingDay: status.isTradingDay,
+            closesAt: status.closesAt ? new Date(status.closesAt) : null,
+          });
         })
         .catch(() => {
           if (cancelled) return;
-          setState((prev) => ({ open: isRegularSession(), isTradingDay: prev.isTradingDay }));
+          setState((prev) => ({ ...prev, open: isRegularSession(new Date(), prev.closesAt) }));
         });
     }
     check();

@@ -58,7 +58,7 @@ async function findNextRealOpen(now: Date): Promise<Date | null> {
 // the market actually opens or closes.
 export function MarketCountdown() {
   const [state, setState] = useState<{ open: boolean; remainingMs: number } | null>(null);
-  const { isTradingDay } = useMarketStatus();
+  const { isTradingDay, closesAt } = useMarketStatus();
   // Only populated when isTradingDay === false -- the real "next open"
   // found by walking forward past the holiday (see findNextRealOpen).
   // null while that lookup is in flight or unavailable, in which case
@@ -88,7 +88,7 @@ export function MarketCountdown() {
 
   useEffect(() => {
     function tick() {
-      const t = nextMarketTransition();
+      const t = nextMarketTransition(new Date(), closesAt);
       // isTradingDay === false means today is a real, Schwab-confirmed
       // market holiday -- override the pure weekday+time math, which has
       // no holiday awareness by design (see lib/market-hours.ts). Real
@@ -104,7 +104,7 @@ export function MarketCountdown() {
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [isTradingDay, nextRealOpen]);
+  }, [isTradingDay, nextRealOpen, closesAt]);
 
   if (!state) return null;
 

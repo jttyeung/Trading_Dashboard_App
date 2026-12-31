@@ -6,7 +6,11 @@
 // edge for gating Top Movers' day-change source: on a holiday Schwab's day P&L is
 // frozen anyway, so it would just show the (frozen) figure rather than the Simulate
 // projection. Weekends and nights — the common closed case — are handled correctly.
-export function isRegularSession(now: Date = new Date()): boolean {
+//
+// closesAt is the close the daemon reported (useMarketStatus), which is how a
+// half day ends at 13:00 here. Used only on its own ET date, so yesterday's
+// value left in an open tab can't close today early.
+export function isRegularSession(now: Date = new Date(), closesAt: Date | null = null): boolean {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York",
     weekday: "short",
@@ -20,7 +24,9 @@ export function isRegularSession(now: Date = new Date()): boolean {
   let hour = parseInt(val("hour"), 10);
   if (hour === 24) hour = 0; // some engines render midnight as "24"
   const mins = hour * 60 + parseInt(val("minute"), 10);
-  return mins >= 570 && mins < 960; // 9:30 → 16:00 ET
+  if (mins < 570) return false; // 9:30 ET
+  if (closesAt && closesToday(now, closesAt)) return now < closesAt;
+  return mins < 960; // 16:00 ET
 }
 
 // marketDateParts reads `now`'s own America/New_York wall-clock date and
@@ -60,6 +66,10 @@ function marketDateParts(now: Date) {
 export function etDateString(now: Date): string {
   const p = marketDateParts(now);
   return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
+}
+
+function closesToday(now: Date, closesAt: Date): boolean {
+  return etDateString(closesAt) === etDateString(now);
 }
 
 // etCalendarDate is a Date whose LOCAL year/month/day read back as `now`'s
@@ -106,13 +116,15 @@ export function etOpenAt(day: Date): Date {
 
 // nextMarketTransition is the countdown timer's own two inputs: whether
 // the market is open right now, and the real Date of the next state
-// change (today's 16:00 ET close if open; the next weekday's 9:30 ET
-// open if closed — walking forward day by day past a weekend). Same
+// change (today's close if open: 16:00 ET, or closesAt on a half day;
+// the next weekday's 9:30 ET open if closed — walking forward day by day
+// past a weekend). Same
 // holiday gap as isRegularSession above: a market holiday still counts
 // down to 9:30/16:00 ET as if it were a normal trading day.
-export function nextMarketTransition(now: Date = new Date()): { open: boolean; at: Date } {
-  const open = isRegularSession(now);
+export function nextMarketTransition(now: Date = new Date(), closesAt: Date | null = null): { open: boolean; at: Date } {
+  const open = isRegularSession(now, closesAt);
   if (open) {
+    if (closesAt && closesToday(now, closesAt)) return { open: true, at: closesAt };
     const p = marketDateParts(now);
     return { open: true, at: etDateTime(now, p.year, p.month, p.day, 16, 0) };
   }

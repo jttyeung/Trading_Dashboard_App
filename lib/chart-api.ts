@@ -48,6 +48,9 @@ export interface MarketStatus {
   date: string;
   isTradingDay: boolean;
   isOpen: boolean;
+  // That date's regular-session close (RFC 3339): 16:00 ET, 13:00 on a half
+  // day. Missing on a non-trading day, or from a daemon older than the field.
+  closesAt?: string;
 }
 
 // date (YYYY-MM-DD, America/New_York) optionally asks about a day other
